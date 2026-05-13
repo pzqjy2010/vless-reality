@@ -30,8 +30,8 @@ bash <(curl -fsSL https://raw.githubusercontent.com/XTLS/Xray-install/main/insta
 echo "[3/7] Generating credentials..."
 UUID="$(/usr/local/bin/xray uuid)"
 KEY_OUTPUT="$(/usr/local/bin/xray x25519)"
-PRIVATE_KEY="$(printf '%s\n' "${KEY_OUTPUT}" | awk -F': ' '/Private key/ {print $2}')"
-PUBLIC_KEY="$(printf '%s\n' "${KEY_OUTPUT}" | awk -F': ' '/Public key/ {print $2}')"
+PRIVATE_KEY="$(printf '%s\n' "${KEY_OUTPUT}" | awk -F': *' 'tolower($1) ~ /^private[[:space:]]*key$/ {print $2; exit}')"
+PUBLIC_KEY="$(printf '%s\n' "${KEY_OUTPUT}" | awk -F': *' 'tolower($1) ~ /^public[[:space:]]*key$/ || tolower($1) ~ /^password[[:space:]]*\(publickey\)$/ {print $2; exit}')"
 SHORT_ID="$(openssl rand -hex 8)"
 
 if [[ -z "${PRIVATE_KEY}" || -z "${PUBLIC_KEY}" ]]; then
